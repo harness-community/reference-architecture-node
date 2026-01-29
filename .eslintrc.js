@@ -25,4 +25,14 @@ module.exports = {
     jest: true,
   },
   ignorePatterns: ['dist', 'node_modules', '*.config.js', '.eslintrc.js'],
+  overrides: [
+    {
+      files: ['tests/**/*.ts'],
+      rules: {
+        '@typescript-eslint/no-unsafe-assignment': 'off',
+        '@typescript-eslint/no-unsafe-member-access': 'off',
+        '@typescript-eslint/no-unsafe-argument': 'off',
+      },
+    },
+  ],
 };
