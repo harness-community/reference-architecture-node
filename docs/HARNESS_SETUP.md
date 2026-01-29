@@ -135,7 +135,7 @@ Enable API access: Yes
 Validation: Test connection
 ```
 
-4. Click **Save and Continue**
+1. Click **Save and Continue**
 
 #### Via YAML
 
@@ -169,6 +169,7 @@ connector:
 Create at: https://github.com/settings/tokens
 
 Required scopes:
+
 - `repo` (Full control of private repositories)
 - `admin:repo_hook` (Write repository hooks)
 
@@ -242,7 +243,7 @@ harness delegate apply \
 kubectl apply -f https://app.harness.io/storage/harness-download/delegate-kubernetes/harness-delegate.yaml
 ```
 
-2. Create connector:
+1. Create connector:
 
 ```
 Name: k8s_cluster
@@ -295,7 +296,7 @@ YAML Path: .harness/pipelines/build.yaml
 Import Pipeline: Yes
 ```
 
-4. Repeat for deploy pipeline:
+1. Repeat for deploy pipeline:
 
 ```
 Name: Deploy Reference API
@@ -392,7 +393,7 @@ Service Type: Kubernetes
 Deployment Type: Kubernetes
 ```
 
-3. Add **Manifests**:
+1. Add **Manifests**:
 
 ```
 Manifest Type: K8s Manifest
@@ -402,7 +403,7 @@ Branch: main
 File/Folder Path: k8s/
 ```
 
-4. Add **Artifact Source**:
+1. Add **Artifact Source**:
 
 ```
 Artifact Repository Type: Docker Registry
@@ -534,8 +535,8 @@ Branch: main
 Auto-abort previous executions: Yes
 ```
 
-3. Copy webhook URL
-4. Add to GitHub repository:
+1. Copy webhook URL
+2. Add to GitHub repository:
    - Go to repository **Settings → Webhooks → Add webhook**
    - Payload URL: Paste Harness webhook URL
    - Content type: `application/json`
@@ -711,7 +712,7 @@ Type: Boolean
 Default: false
 ```
 
-3. Add to pipeline:
+1. Add to pipeline:
 
 ```yaml
 - step:
@@ -779,6 +780,7 @@ Integrate with Harness Chaos Engineering:
 ### Pipeline Dashboard
 
 View in Harness UI:
+
 - **Deployments → Overview**
 - Filter by service, environment, time
 - View success rate, MTTR, deployment frequency

@@ -75,6 +75,7 @@ This document describes the architecture, design patterns, and technical decisio
 - Catches unhandled errors
 
 **Key Features:**
+
 - 10-second graceful shutdown timeout
 - Process signal handling
 - Unhandled rejection logging
@@ -86,6 +87,7 @@ This document describes the architecture, design patterns, and technical decisio
 - Sets up error handling
 
 **Middleware Stack (in order):**
+
 1. Helmet (security headers)
 2. CORS
 3. Body parsers (JSON, URL-encoded)
@@ -101,6 +103,7 @@ This document describes the architecture, design patterns, and technical decisio
 - Type-safe configuration object
 
 **Configuration Sources:**
+
 1. `.env` file (via dotenv)
 2. Environment variables
 3. Default values
@@ -108,12 +111,14 @@ This document describes the architecture, design patterns, and technical decisio
 #### 4. Middleware (`src/middleware/`)
 
 **Logger Middleware (`logger.ts`):**
+
 - Pino-based structured JSON logging
 - Request ID tracking
 - Automatic log level based on status code
 - Pretty printing in development
 
 **Error Handler Middleware (`errorHandler.ts`):**
+
 - Centralized error handling
 - Typed error responses
 - Custom AppError class
@@ -122,11 +127,13 @@ This document describes the architecture, design patterns, and technical decisio
 #### 5. Routes (`src/routes/`)
 
 **Health Routes (`health.ts`):**
+
 - `/health/live` - Basic liveness check
 - `/health/ready` - Readiness with dependency checks
 - `/health/startup` - Startup verification
 
 **API Routes (`api.ts`):**
+
 - RESTful endpoints for items CRUD
 - Input validation with Joi
 - Proper HTTP status codes
@@ -135,12 +142,14 @@ This document describes the architecture, design patterns, and technical decisio
 #### 6. Services (`src/services/`)
 
 **Data Service (`dataService.ts`):**
+
 - In-memory data store (Map-based)
 - CRUD operations
 - Singleton pattern
 - Seed data for demos
 
 **Design Decisions:**
+
 - In-memory storage for simplicity
 - Map for O(1) lookups
 - Auto-incrementing IDs
@@ -274,11 +283,13 @@ interface UpdateItemDto {
 ### Log Format
 
 **Development:**
+
 ```
 [timestamp] INFO: GET /api/v1/items 200
 ```
 
 **Production (JSON):**
+
 ```json
 {
   "level": "info",
@@ -352,11 +363,13 @@ cors({
 ### 1. In-memory Storage
 
 **Pros:**
+
 - O(1) lookups and inserts
 - No network latency
 - Simple implementation
 
 **Cons:**
+
 - Not persistent
 - Limited by RAM
 - Not suitable for production
@@ -468,16 +481,19 @@ Stage 3: production (Alpine)
 ### Kubernetes Deployment
 
 **Replica Strategy:**
+
 - 3 replicas by default
 - Rolling update strategy
 - Max surge: 1
 - Max unavailable: 0
 
 **Resource Allocation:**
+
 - Requests: 128Mi memory, 100m CPU
 - Limits: 256Mi memory, 200m CPU
 
 **Health Probe Configuration:**
+
 - Startup: 5s period, 12 retries (60s total)
 - Readiness: 10s period, 3 retries
 - Liveness: 30s period, 3 retries
@@ -559,6 +575,7 @@ Stage 3: production (Alpine)
 ### 1. Singleton Pattern
 
 **Data Service:**
+
 ```typescript
 class DataService { }
 export const dataService = new DataService();
@@ -569,6 +586,7 @@ export const dataService = new DataService();
 ### 2. Factory Pattern
 
 **App Creation:**
+
 ```typescript
 export function createApp(): Express { }
 ```
@@ -578,6 +596,7 @@ export function createApp(): Express { }
 ### 3. Middleware Chain
 
 **Express Middleware:**
+
 ```typescript
 app.use(helmet());
 app.use(cors());
@@ -589,6 +608,7 @@ app.use(express.json());
 ### 4. Error-First Callbacks
 
 **Error Handling:**
+
 ```typescript
 app.use((err, req, res, next) => { });
 ```
@@ -598,6 +618,7 @@ app.use((err, req, res, next) => { });
 ### 5. DTO Pattern
 
 **Data Transfer:**
+
 ```typescript
 interface CreateItemDto { }
 interface UpdateItemDto { }

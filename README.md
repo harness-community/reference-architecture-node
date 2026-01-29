@@ -253,10 +253,12 @@ See [.env.example](.env.example) for all available variables.
 ## Technology Stack
 
 ### Runtime & Language
+
 - Node.js 22 (Alpine)
 - TypeScript 5.2+
 
 ### Framework & Libraries
+
 - Express.js - Web framework
 - Pino - Structured logging
 - Joi - Schema validation
@@ -264,17 +266,20 @@ See [.env.example](.env.example) for all available variables.
 - CORS - Cross-origin resource sharing
 
 ### Testing
+
 - Jest - Test framework
 - Supertest - HTTP assertions
 - ts-jest - TypeScript support for Jest
 
 ### Code Quality
+
 - ESLint - Linting
 - Prettier - Code formatting
 - Husky - Git hooks
 - lint-staged - Pre-commit checks
 
 ### DevOps
+
 - Docker - Containerization
 - Kubernetes - Orchestration
 - Harness - CI/CD platform
@@ -292,6 +297,7 @@ Reduces final image size by 85% (from ~1GB to ~150MB) by excluding build depende
 ### Why Separate Health Endpoints?
 
 Kubernetes requires different probe behaviors:
+
 - **Startup**: One-time check that app has initialized
 - **Readiness**: Can app serve traffic right now?
 - **Liveness**: Is app still running or should it be restarted?
@@ -321,6 +327,7 @@ This is a reference architecture focused on deployment and CI/CD patterns, not d
 ## Testing Coverage
 
 Target: 70%+ coverage across:
+
 - Unit tests for business logic
 - Integration tests for API endpoints
 - Health check verification
@@ -340,6 +347,7 @@ MIT License - see [LICENSE](LICENSE) file for details
 ## Support
 
 For issues and questions:
+
 - Open an issue on GitHub
 - Review the documentation in `/docs`
 - Check [.harness/README.md](.harness/README.md) for Harness-specific help
@@ -347,6 +355,7 @@ For issues and questions:
 ## Roadmap
 
 Potential future enhancements:
+
 - PostgreSQL database integration
 - Redis caching layer
 - JWT authentication

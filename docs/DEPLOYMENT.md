@@ -928,6 +928,7 @@ kubectl apply -f volume-snapshot.yaml
 This deployment guide covers multiple deployment strategies from local development to production Kubernetes with Harness CI/CD. Choose the approach that best fits your infrastructure and requirements.
 
 For production deployments, we recommend:
+
 - Kubernetes for orchestration
 - Harness for CI/CD automation
 - Multiple environments (dev/staging/prod)
