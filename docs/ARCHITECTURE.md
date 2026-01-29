@@ -4,64 +4,28 @@ This document describes the architecture, design patterns, and technical decisio
 
 ## System Overview
 
-```
-┌─────────────┐
-│   Ingress   │ (nginx-ingress)
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│   Service   │ (ClusterIP, port 80)
-└──────┬──────┘
-       │
-       ▼
-┌─────────────────────────────────┐
-│      Deployment (3 replicas)    │
-│  ┌───────────────────────────┐  │
-│  │   Pod (reference-api)     │  │
-│  │  ┌─────────────────────┐  │  │
-│  │  │  Express.js App     │  │  │
-│  │  │  - TypeScript       │  │  │
-│  │  │  - Port 3000        │  │  │
-│  │  │  - Health Probes    │  │  │
-│  │  └─────────────────────┘  │  │
-│  └───────────────────────────┘  │
-│  ┌───────────────────────────┐  │
-│  │   ConfigMap               │  │
-│  │   - Environment vars      │  │
-│  └───────────────────────────┘  │
-└─────────────────────────────────┘
+```mermaid
+flowchart TD
+    A[Ingress<br/>nginx-ingress] --> B[Service<br/>ClusterIP, port 80]
+    B --> C[Deployment<br/>3 replicas]
+    C --> D[Pod: reference-api]
+    D --> E[Express.js App<br/>• TypeScript<br/>• Port 3000<br/>• Health Probes]
+    C -.-> F[ConfigMap<br/>Environment vars]
 ```
 
 ## Application Architecture
 
 ### Layered Architecture
 
-```
-┌─────────────────────────────────────┐
-│         HTTP Layer                  │
-│  (Middleware, CORS, Security)       │
-└────────────────┬────────────────────┘
-                 │
-┌────────────────▼────────────────────┐
-│         Route Layer                 │
-│  (Health Routes, API Routes)        │
-└────────────────┬────────────────────┘
-                 │
-┌────────────────▼────────────────────┐
-│       Validation Layer              │
-│  (Joi Schemas, Input Validation)    │
-└────────────────┬────────────────────┘
-                 │
-┌────────────────▼────────────────────┐
-│       Service Layer                 │
-│  (Business Logic, Data Operations)  │
-└────────────────┬────────────────────┘
-                 │
-┌────────────────▼────────────────────┐
-│        Data Layer                   │
-│  (In-memory Store)                  │
-└─────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A[HTTP Layer<br/>Middleware, CORS, Security]
+    B[Route Layer<br/>Health Routes, API Routes]
+    C[Validation Layer<br/>Joi Schemas, Input Validation]
+    D[Service Layer<br/>Business Logic, Data Operations]
+    E[Data Layer<br/>In-memory Store]
+
+    A --> B --> C --> D --> E
 ```
 
 ### Component Breakdown
@@ -164,50 +128,27 @@ This document describes the architecture, design patterns, and technical decisio
 
 ## Request Flow
 
-### Successful Request
+### Request Flow
 
-```
-1. HTTP Request arrives
-   │
-2. Helmet applies security headers
-   │
-3. CORS validation
-   │
-4. Body parsing
-   │
-5. Pino logs request with ID
-   │
-6. Router matches route
-   │
-7. Validation middleware (Joi)
-   │
-8. Route handler executes
-   │
-9. Service layer processes business logic
-   │
-10. Data layer performs operation
-   │
-11. Response sent to client
-   │
-12. Pino logs response
-```
-
-### Error Request
-
-```
-1. HTTP Request arrives
-   │
-2-7. (Same as successful)
-   │
-8. Error thrown (validation, not found, etc.)
-   │
-9. Express error handler catches error
-   │
-10. AppError logged with Pino
-   │
-11. Formatted error response sent
-   │
-12. Pino logs error response
+```mermaid
+flowchart TD
+    A[HTTP Request arrives] --> B[Helmet applies security headers]
+    B --> C[CORS validation]
+    C --> D[Body parsing]
+    D --> E[Pino logs request with ID]
+    E --> F[Router matches route]
+    F --> G[Validation middleware - Joi]
+    G -->|Valid| H[Route handler executes]
+    G -->|Invalid| I[Error thrown]
+    H --> J[Service layer processes business logic]
+    J -->|Success| K[Data layer performs operation]
+    J -->|Error| I
+    K --> L[Response sent to client]
+    L --> M[Pino logs response]
+    I --> N[Express error handler catches error]
+    N --> O[AppError logged with Pino]
+    O --> P[Formatted error response sent]
+    P --> Q[Pino logs error response]
 ```
 
 ## Data Model

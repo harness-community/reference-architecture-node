@@ -23,33 +23,14 @@ This reference architecture includes two Harness pipelines:
 
 ### Pipeline Architecture
 
-```
-┌─────────────────┐
-│  Code Push      │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Build Pipeline │
-│  - Lint         │
-│  - Test         │
-│  - Build Image  │
-│  - Push to ECR  │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Deploy Pipeline │
-│  - Validate     │
-│  - K8s Deploy   │
-│  - Health Check │
-│  - Approval*    │
-└─────────────────┘
-         │
-         ▼
-┌─────────────────┐
-│   Production    │
-└─────────────────┘
+```mermaid
+flowchart TD
+    A[Code Push] --> B[Build Pipeline]
+    B --> C[Deploy Pipeline]
+    C --> D[Production]
+
+    B -.->|"• Lint<br/>• Test<br/>• Build Image<br/>• Push to ECR"| B
+    C -.->|"• Validate<br/>• K8s Deploy<br/>• Health Check<br/>• Approval*"| C
 ```
 
 *Approval only for production

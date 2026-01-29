@@ -22,6 +22,7 @@ Builds, tests, and publishes Docker images.
    - Publish artifact metadata
 
 **Features:**
+
 - Parallel execution for speed
 - NPM dependency caching
 - Test result reporting
@@ -50,6 +51,7 @@ Deploys the application to Kubernetes with health verification and approval gate
    - Includes deployment history
 
 **Features:**
+
 - GitOps workflow
 - Environment-specific configurations
 - Automated health verification
@@ -69,18 +71,21 @@ Deploys the application to Kubernetes with health verification and approval gate
 Configure these connectors in Harness:
 
 #### GitHub Connector
+
 - **Type**: Code Repository
 - **Name**: `Github`
 - **URL**: Your GitHub repository URL
 - **Authentication**: SSH key or Personal Access Token
 
 #### Docker Registry Connector
+
 - **Type**: Docker Registry
 - **Name**: `DockerHub`
 - **URL**: `https://registry.hub.docker.com/v2/`
 - **Authentication**: Username and password or access token
 
 #### Kubernetes Cluster Connector
+
 - **Type**: Kubernetes Cluster
 - **Name**: `k8s_cluster`
 - **Authentication**: Kubernetes service account or kubeconfig
@@ -130,9 +135,11 @@ Alternatively, copy the YAML content directly:
 Update pipeline variables:
 
 **Build Pipeline:**
+
 - `docker_repo`: Your Docker repository (e.g., `myorg/reference-api`)
 
 **Deploy Pipeline:**
+
 - `environment`: Target environment (development/staging/production)
 - `namespace`: Kubernetes namespace
 - `image`: Docker image reference with tag
@@ -190,10 +197,12 @@ Create triggers for different environments:
 ### Running Build Pipeline
 
 **Automatic (via webhook):**
+
 - Push code to main branch
 - Pipeline triggers automatically
 
 **Manual:**
+
 1. Navigate to Pipelines → Build Reference API
 2. Click "Run"
 3. Select branch/commit
@@ -227,6 +236,7 @@ Create triggers for different environments:
 #### Build Failures
 
 **Linting errors:**
+
 ```bash
 npm run lint:fix
 git commit -am "Fix linting issues"
@@ -234,6 +244,7 @@ git push
 ```
 
 **Test failures:**
+
 ```bash
 npm test
 # Fix failing tests
@@ -244,15 +255,18 @@ git push
 #### Deployment Failures
 
 **Image pull errors:**
+
 - Verify Docker registry credentials
 - Check image tag exists in registry
 
 **Health check failures:**
+
 - Check application logs: `kubectl logs -l app=reference-api`
 - Verify ConfigMap and environment variables
 - Check resource limits
 
 **Rollback:**
+
 - Automatic rollback on failure
 - Manual rollback: Harness UI → Deployments → Rollback
 

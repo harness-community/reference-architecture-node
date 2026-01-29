@@ -196,7 +196,7 @@ See [.harness/README.md](.harness/README.md) for detailed Harness setup instruct
 
 ## Project Structure
 
-```
+```text
 reference-architecture-node/
 ├── src/
 │   ├── index.ts              # Application entry point
