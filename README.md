@@ -23,6 +23,7 @@ A production-ready TypeScript Express REST API demonstrating best practices for 
 - npm 10+
 - Docker (optional)
 - kubectl (optional)
+- hadolint (optional, for Dockerfile linting)
 
 ### Local Development
 
