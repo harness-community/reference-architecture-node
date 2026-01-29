@@ -8,12 +8,10 @@ coverage
 .gitignore
 README.md
 docs/
-tests/
 .vscode
 .idea
 *.md
 .prettierrc
 .eslintrc.js
-jest.config.js
 .lintstagedrc.json
 .husky
