@@ -5,9 +5,9 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --only=production && \
+RUN HUSKY=0 npm ci --only=production && \
     cp -R node_modules /tmp/node_modules && \
-    npm ci
+    HUSKY=0 npm ci
 
 # Stage 2: Build application
 FROM node:22-alpine AS build
