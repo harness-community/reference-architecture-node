@@ -120,7 +120,7 @@ describe('DataService', () => {
       expect(updated.description).toBe('Updated Description');
     });
 
-    it('should update updatedAt timestamp', () => {
+    it('should update updatedAt timestamp', (done) => {
       const dto = {
         name: 'Test',
         description: 'Test',
@@ -132,6 +132,7 @@ describe('DataService', () => {
       setTimeout(() => {
         const updated = dataService.updateItem(created.id, { name: 'New Name' });
         expect(updated.updatedAt.getTime()).toBeGreaterThan(originalUpdatedAt.getTime());
+        done();
       }, 10);
     });
 
