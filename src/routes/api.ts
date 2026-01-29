@@ -1,0 +1,67 @@
+import { Router, Request, Response, NextFunction } from 'express';
+import Joi from 'joi';
+import { dataService } from '../services/dataService';
+import { CreateItemDto, UpdateItemDto } from '../types';
+import { AppError } from '../middleware/errorHandler';
+
+const router = Router();
+
+const createItemSchema = Joi.object({
+  name: Joi.string().min(1).max(100).required(),
+  description: Joi.string().min(1).max(500).required(),
+});
+
+const updateItemSchema = Joi.object({
+  name: Joi.string().min(1).max(100),
+  description: Joi.string().min(1).max(500),
+}).min(1);
+
+const validateBody = (schema: Joi.ObjectSchema) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const { error, value } = schema.validate(req.body, { abortEarly: false });
+
+    if (error) {
+      const details = error.details.map((detail) => ({
+        field: detail.path.join('.'),
+        message: detail.message,
+      }));
+
+      throw new AppError(400, 'Validation failed', 'VALIDATION_ERROR', details);
+    }
+
+    req.body = value;
+    next();
+  };
+};
+
+router.get('/items', (_req: Request, res: Response) => {
+  const items = dataService.getAllItems();
+  res.json({
+    data: items,
+    count: items.length,
+  });
+});
+
+router.get('/items/:id', (req: Request, res: Response) => {
+  const item = dataService.getItemById(req.params.id);
+  res.json({ data: item });
+});
+
+router.post('/items', validateBody(createItemSchema), (req: Request, res: Response) => {
+  const dto: CreateItemDto = req.body;
+  const item = dataService.createItem(dto);
+  res.status(201).json({ data: item });
+});
+
+router.put('/items/:id', validateBody(updateItemSchema), (req: Request, res: Response) => {
+  const dto: UpdateItemDto = req.body;
+  const item = dataService.updateItem(req.params.id, dto);
+  res.json({ data: item });
+});
+
+router.delete('/items/:id', (req: Request, res: Response) => {
+  dataService.deleteItem(req.params.id);
+  res.status(204).send();
+});
+
+export default router;
