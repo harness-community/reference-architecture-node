@@ -125,9 +125,7 @@ describe('API Routes', () => {
     });
 
     it('should return 404 for nonexistent item', async () => {
-      const response = await request(app)
-        .put('/api/v1/items/99999')
-        .send({ name: 'Updated' });
+      const response = await request(app).put('/api/v1/items/99999').send({ name: 'Updated' });
 
       expect(response.status).toBe(404);
     });
