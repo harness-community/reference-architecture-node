@@ -1,6 +1,6 @@
 # Reference Architecture - Node.js with Harness
 
-A production-ready TypeScript Express REST API demonstrating best practices for CI/CD with Harness, Kubernetes deployment, and modern Node.js development.
+A reference implementation of a TypeScript Express REST API demonstrating patterns and practices for CI/CD with Harness, Kubernetes deployment, and modern Node.js development. Intended for learning and adaptation, not direct production use.
 
 ## Features
 

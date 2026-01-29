@@ -700,7 +700,7 @@ tests/
 
 ## Conclusion
 
-This reference architecture demonstrates production-ready practices for Node.js applications with a focus on:
+This reference architecture demonstrates patterns and practices for Node.js applications with a focus on:
 
 - Type safety and code quality
 - Proper error handling
@@ -709,4 +709,4 @@ This reference architecture demonstrates production-ready practices for Node.js 
 - Kubernetes-native deployment
 - CI/CD automation with Harness
 
-It's designed to be simple enough for demos while showcasing enterprise-grade patterns.
+It's designed as a learning resource and starting point for adaptation to your specific needs.

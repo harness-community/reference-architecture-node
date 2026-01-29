@@ -1,7 +1,7 @@
 {
   "name": "reference-architecture-node",
   "version": "1.0.0",
-  "description": "Production-ready TypeScript Express REST API with Harness CI/CD",
+  "description": "Reference architecture for TypeScript Express REST API with Harness CI/CD",
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
