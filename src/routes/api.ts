@@ -18,10 +18,10 @@ const updateItemSchema = Joi.object({
 
 const validateBody = (schema: Joi.ObjectSchema) => {
   return (req: Request, _res: Response, next: NextFunction) => {
-    const { error, value } = schema.validate(req.body, { abortEarly: false });
+    const validationResult = schema.validate(req.body, { abortEarly: false });
 
-    if (error) {
-      const details = error.details.map((detail) => ({
+    if (validationResult.error) {
+      const details = validationResult.error.details.map((detail) => ({
         field: detail.path.join('.'),
         message: detail.message,
       }));
@@ -29,7 +29,9 @@ const validateBody = (schema: Joi.ObjectSchema) => {
       throw new AppError(400, 'Validation failed', 'VALIDATION_ERROR', details);
     }
 
-    req.body = value;
+    // Joi validates and transforms the value, safe to assign
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    req.body = validationResult.value;
     next();
   };
 };
@@ -48,13 +50,13 @@ router.get('/items/:id', (req: Request, res: Response) => {
 });
 
 router.post('/items', validateBody(createItemSchema), (req: Request, res: Response) => {
-  const dto: CreateItemDto = req.body;
+  const dto = req.body as CreateItemDto;
   const item = dataService.createItem(dto);
   res.status(201).json({ data: item });
 });
 
 router.put('/items/:id', validateBody(updateItemSchema), (req: Request, res: Response) => {
-  const dto: UpdateItemDto = req.body;
+  const dto = req.body as UpdateItemDto;
   const item = dataService.updateItem(req.params.id, dto);
   res.json({ data: item });
 });
