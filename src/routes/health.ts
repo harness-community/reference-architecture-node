@@ -42,7 +42,7 @@ router.get('/ready', (_req: Request, res: Response) => {
 
 router.get('/startup', (_req: Request, res: Response) => {
   const uptimeSeconds = Math.floor((Date.now() - startTime) / 1000);
-  const isStarted = uptimeSeconds > 0;
+  const isStarted = uptimeSeconds >= 0;
 
   const healthStatus: HealthStatus = {
     status: isStarted ? 'healthy' : 'unhealthy',
