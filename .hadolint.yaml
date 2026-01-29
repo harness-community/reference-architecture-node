@@ -1,0 +1,19 @@
+---
+# Hadolint configuration for Dockerfile linting
+# See: https://github.com/hadolint/hadolint
+
+# Ignore rules that don't apply to this project
+ignored:
+  # DL3008: Pin versions in apt-get install (not using apt-get)
+  - DL3008
+  # DL3009: Delete apt-get lists after installing (not using apt-get)
+  - DL3009
+  # DL3018: Pin versions in apk add (Alpine base image handles this)
+  - DL3018
+
+# Trusted registries (for base images)
+trustedRegistries:
+  - docker.io
+
+# Treat specified rules as warnings instead of errors
+# (none currently)
