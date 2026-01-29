@@ -1,0 +1,219 @@
+pipeline:
+  name: Deploy Reference API
+  identifier: deploy_reference_api
+  projectIdentifier: reference_architecture
+  orgIdentifier: default
+  tags: {}
+  stages:
+    - stage:
+        name: Environment Selection
+        identifier: environment_selection
+        description: Select target environment
+        type: Custom
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: ShellScript
+                  name: Validate Environment
+                  identifier: validate_environment
+                  spec:
+                    shell: Bash
+                    source:
+                      type: Inline
+                      spec:
+                        script: |
+                          echo "Deploying to environment: <+pipeline.variables.environment>"
+                          echo "Namespace: <+pipeline.variables.namespace>"
+                          echo "Image: <+pipeline.variables.image>"
+
+                          if [ "<+pipeline.variables.environment>" == "production" ]; then
+                            echo "Production deployment requires approval"
+                          fi
+                    timeout: 1m
+    - stage:
+        name: Deploy to Kubernetes
+        identifier: deploy_to_k8s
+        description: Rolling deployment to Kubernetes cluster
+        type: Deployment
+        spec:
+          deploymentType: Kubernetes
+          service:
+            serviceRef: reference_api
+            serviceInputs:
+              serviceDefinition:
+                type: Kubernetes
+                spec:
+                  artifacts:
+                    primary:
+                      primaryArtifactRef: <+input>
+                      sources: <+input>
+          environment:
+            environmentRef: <+pipeline.variables.environment>
+            deployToAll: false
+            infrastructureDefinitions:
+              - identifier: k8s_cluster
+          execution:
+            steps:
+              - step:
+                  type: K8sRollingDeploy
+                  name: Rolling Deployment
+                  identifier: rolling_deployment
+                  spec:
+                    skipDryRun: false
+                    pruningEnabled: false
+                  timeout: 10m
+              - step:
+                  type: ShellScript
+                  name: Verify Health Checks
+                  identifier: verify_health
+                  spec:
+                    shell: Bash
+                    source:
+                      type: Inline
+                      spec:
+                        script: |
+                          set -e
+
+                          echo "Waiting for pods to be ready..."
+                          kubectl wait --for=condition=ready pod \
+                            -l app=reference-api \
+                            -n <+pipeline.variables.namespace> \
+                            --timeout=300s
+
+                          echo "Checking startup probe..."
+                          POD=$(kubectl get pods -l app=reference-api \
+                            -n <+pipeline.variables.namespace> \
+                            -o jsonpath='{.items[0].metadata.name}')
+
+                          kubectl exec $POD -n <+pipeline.variables.namespace> -- \
+                            wget -q -O- http://localhost:3000/health/startup
+
+                          echo "Checking readiness probe..."
+                          kubectl exec $POD -n <+pipeline.variables.namespace> -- \
+                            wget -q -O- http://localhost:3000/health/ready
+
+                          echo "Checking liveness probe..."
+                          kubectl exec $POD -n <+pipeline.variables.namespace> -- \
+                            wget -q -O- http://localhost:3000/health/live
+
+                          echo "All health checks passed!"
+                    timeout: 5m
+              - step:
+                  type: ShellScript
+                  name: Smoke Test
+                  identifier: smoke_test
+                  spec:
+                    shell: Bash
+                    source:
+                      type: Inline
+                      spec:
+                        script: |
+                          set -e
+
+                          echo "Running smoke tests..."
+
+                          POD=$(kubectl get pods -l app=reference-api \
+                            -n <+pipeline.variables.namespace> \
+                            -o jsonpath='{.items[0].metadata.name}')
+
+                          # Test API endpoint
+                          echo "Testing GET /api/v1/items..."
+                          kubectl exec $POD -n <+pipeline.variables.namespace> -- \
+                            wget -q -O- http://localhost:3000/api/v1/items
+
+                          echo "Smoke tests passed!"
+                    timeout: 2m
+            rollbackSteps:
+              - step:
+                  type: K8sRollingRollback
+                  name: Rollback Deployment
+                  identifier: rollback_deployment
+                  spec:
+                    pruningEnabled: false
+                  timeout: 10m
+              - step:
+                  type: ShellScript
+                  name: Notify Rollback
+                  identifier: notify_rollback
+                  spec:
+                    shell: Bash
+                    source:
+                      type: Inline
+                      spec:
+                        script: |
+                          echo "Deployment rolled back due to failure"
+                          echo "Environment: <+pipeline.variables.environment>"
+                          echo "Image: <+pipeline.variables.image>"
+                    timeout: 1m
+        tags: {}
+        failureStrategies:
+          - onFailure:
+              errors:
+                - AllErrors
+              action:
+                type: StageRollback
+    - stage:
+        name: Production Approval
+        identifier: production_approval
+        description: Approval required for production deployment
+        type: Approval
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: HarnessApproval
+                  name: Production Deployment Approval
+                  identifier: production_approval_step
+                  spec:
+                    approvalMessage: |
+                      Please review and approve the production deployment.
+
+                      Environment: production
+                      Image: <+pipeline.variables.image>
+                      Branch: <+codebase.branch>
+                    includePipelineExecutionHistory: true
+                    approvers:
+                      userGroups:
+                        - account.Production_Approvers
+                      minimumCount: 1
+                      disallowPipelineExecutor: false
+                    approverInputs: []
+                  timeout: 1d
+        when:
+          pipelineStatus: Success
+          condition: <+pipeline.variables.environment> == "production"
+  variables:
+    - name: environment
+      type: String
+      description: Target environment
+      default: development
+      value: <+input>
+    - name: namespace
+      type: String
+      description: Kubernetes namespace
+      default: default
+      value: <+input>
+    - name: image
+      type: String
+      description: Docker image with tag
+      value: <+input>
+  notificationRules:
+    - name: Deployment Failed
+      identifier: deployment_failed
+      pipelineEvents:
+        - type: StageFailed
+      notificationMethod:
+        type: Slack
+        spec:
+          slackWebhookUrl: <+secrets.getValue("slack_webhook")>
+      enabled: true
+    - name: Deployment Success
+      identifier: deployment_success
+      pipelineEvents:
+        - type: PipelineSuccess
+      notificationMethod:
+        type: Slack
+        spec:
+          slackWebhookUrl: <+secrets.getValue("slack_webhook")>
+      enabled: true
