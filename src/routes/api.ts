@@ -45,7 +45,8 @@ router.get('/items', (_req: Request, res: Response) => {
 });
 
 router.get('/items/:id', (req: Request, res: Response) => {
-  const item = dataService.getItemById(req.params.id);
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const item = dataService.getItemById(id);
   res.json({ data: item });
 });
 
@@ -56,13 +57,15 @@ router.post('/items', validateBody(createItemSchema), (req: Request, res: Respon
 });
 
 router.put('/items/:id', validateBody(updateItemSchema), (req: Request, res: Response) => {
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const dto = req.body as UpdateItemDto;
-  const item = dataService.updateItem(req.params.id, dto);
+  const item = dataService.updateItem(id, dto);
   res.json({ data: item });
 });
 
 router.delete('/items/:id', (req: Request, res: Response) => {
-  dataService.deleteItem(req.params.id);
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  dataService.deleteItem(id);
   res.status(204).send();
 });
 
