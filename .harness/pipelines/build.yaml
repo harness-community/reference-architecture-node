@@ -1,0 +1,169 @@
+pipeline:
+  name: Build Reference API
+  identifier: build_reference_api
+  projectIdentifier: reference_architecture
+  orgIdentifier: default
+  tags: {}
+  properties:
+    ci:
+      codebase:
+        connectorRef: account.Github
+        repoName: reference-architecture-node
+        build: <+input>
+  stages:
+    - stage:
+        name: Code Quality
+        identifier: code_quality
+        description: Run linting, tests, and type checking
+        type: CI
+        spec:
+          cloneCodebase: true
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Install Dependencies
+                  identifier: install_dependencies
+                  spec:
+                    connectorRef: account.DockerHub
+                    image: node:22-alpine
+                    shell: Sh
+                    command: |
+                      npm ci
+                    resources:
+                      limits:
+                        memory: 2Gi
+                        cpu: 1000m
+              - parallel:
+                  - step:
+                      type: Run
+                      name: Lint
+                      identifier: lint
+                      spec:
+                        connectorRef: account.DockerHub
+                        image: node:22-alpine
+                        shell: Sh
+                        command: |
+                          npm run lint
+                        resources:
+                          limits:
+                            memory: 1Gi
+                            cpu: 500m
+                  - step:
+                      type: Run
+                      name: Type Check
+                      identifier: type_check
+                      spec:
+                        connectorRef: account.DockerHub
+                        image: node:22-alpine
+                        shell: Sh
+                        command: |
+                          npm run type-check
+                        resources:
+                          limits:
+                            memory: 1Gi
+                            cpu: 500m
+                  - step:
+                      type: Run
+                      name: Test
+                      identifier: test
+                      spec:
+                        connectorRef: account.DockerHub
+                        image: node:22-alpine
+                        shell: Sh
+                        command: |
+                          npm run test
+                        reports:
+                          type: JUnit
+                          spec:
+                            paths:
+                              - coverage/junit.xml
+                        resources:
+                          limits:
+                            memory: 2Gi
+                            cpu: 1000m
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+          caching:
+            enabled: true
+            key: npm-cache-{{ checksum "package-lock.json" }}
+            paths:
+              - node_modules
+    - stage:
+        name: Build and Push
+        identifier: build_and_push
+        description: Build Docker image and push to registry
+        type: CI
+        spec:
+          cloneCodebase: true
+          execution:
+            steps:
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build and Push Image
+                  identifier: build_and_push_image
+                  spec:
+                    connectorRef: account.DockerHub
+                    repo: <+pipeline.variables.docker_repo>
+                    tags:
+                      - <+pipeline.sequenceId>
+                      - <+codebase.commitSha>
+                      - latest
+                    dockerfile: Dockerfile
+                    context: .
+                    optimize: true
+                    resources:
+                      limits:
+                        memory: 4Gi
+                        cpu: 2000m
+              - step:
+                  type: Run
+                  name: Publish Artifact Metadata
+                  identifier: publish_metadata
+                  spec:
+                    connectorRef: account.DockerHub
+                    image: alpine:latest
+                    shell: Sh
+                    command: |
+                      echo "Image: <+pipeline.variables.docker_repo>:<+pipeline.sequenceId>"
+                      echo "Commit: <+codebase.commitSha>"
+                      echo "Build: <+pipeline.sequenceId>"
+                      echo "Branch: <+codebase.branch>"
+                    exportedVariables:
+                      - name: IMAGE_TAG
+                        type: String
+                        value: <+pipeline.sequenceId>
+          platform:
+            os: Linux
+            arch: Amd64
+          runtime:
+            type: Cloud
+            spec: {}
+  variables:
+    - name: docker_repo
+      type: String
+      description: Docker repository name
+      value: myorg/reference-api
+  notificationRules:
+    - name: Build Failed
+      identifier: build_failed
+      pipelineEvents:
+        - type: PipelineFailed
+      notificationMethod:
+        type: Slack
+        spec:
+          slackWebhookUrl: <+secrets.getValue("slack_webhook")>
+      enabled: true
+    - name: Build Success
+      identifier: build_success
+      pipelineEvents:
+        - type: PipelineSuccess
+      notificationMethod:
+        type: Slack
+        spec:
+          slackWebhookUrl: <+secrets.getValue("slack_webhook")>
+      enabled: true
