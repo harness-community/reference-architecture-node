@@ -26,7 +26,7 @@ export const logger = pino({
 export const httpLogger = pinoHttp({
   logger,
   genReqId: (req) => req.headers['x-request-id'] || crypto.randomUUID(),
-  customLogLevel: (req, res, err) => {
+  customLogLevel: (_req, res, err) => {
     if (res.statusCode >= 400 && res.statusCode < 500) {
       return 'warn';
     } else if (res.statusCode >= 500 || err) {
